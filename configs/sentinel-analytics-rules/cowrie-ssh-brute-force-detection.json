@@ -1,0 +1,45 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "description": "Detects SSH brute force attempts against the Cowrie honeypot \u2219 5 or more failed login attempts from the same source IP within 60 seconds",
+    "displayName": "Cowrie SSH Brute Force Detection",
+    "enabled": true,
+    "entityMappings": [
+      {
+        "entityType": "IP",
+        "fieldMappings": [
+          {
+            "columnName": "src_ip_s",
+            "identifier": "Address"
+          }
+        ]
+      }
+    ],
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": false,
+        "groupByAlertDetails": [],
+        "groupByCustomDetails": [],
+        "groupByEntities": [],
+        "lookbackDuration": "PT5H",
+        "matchingMethod": "AllEntities",
+        "reopenClosedIncident": false
+      }
+    },
+    "query": "CowrieLogs_CL\r\n| where eventid_s == \"cowrie.login.failed\"\r\n| summarize FailedAttempts = count() by src_ip_s, bin(TimeGenerated, 1m)\r\n| where FailedAttempts >= 5\r\n| project TimeGenerated, src_ip_s, FailedAttempts",
+    "queryFrequency": "PT5M",
+    "queryPeriod": "PT10M",
+    "severity": "High",
+    "suppressionDuration": "PT5H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "CredentialAccess"
+    ],
+    "techniques": [
+      "T1110"
+    ],
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0
+  }
+}
