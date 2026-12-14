@@ -1,0 +1,32 @@
+{
+  "location": "eastus",
+  "kind": "Direct",
+  "properties": {
+    "description": "Windows Security events from INTERNAL-SRV01 -> WindowsSecurityEvents_CL (Logs Ingestion API, ADR-06)",
+    "streamDeclarations": {
+      "Custom-WinSecRaw": {
+        "columns": [
+          { "name": "TimeGenerated", "type": "datetime" },
+          { "name": "EventId",       "type": "long" },
+          { "name": "RecordId",      "type": "long" },
+          { "name": "MachineName",   "type": "string" },
+          { "name": "Level",         "type": "string" },
+          { "name": "Message",       "type": "string" }
+        ]
+      }
+    },
+    "destinations": {
+      "logAnalytics": [
+        { "name": "law", "workspaceResourceId": "__WORKSPACE_RESOURCE_ID__" }
+      ]
+    },
+    "dataFlows": [
+      {
+        "streams": [ "Custom-WinSecRaw" ],
+        "destinations": [ "law" ],
+        "transformKql": "source | project TimeGenerated, EventId_d = todouble(EventId), RecordId_d = todouble(RecordId), MachineName_s = MachineName, Level, Message",
+        "outputStream": "Custom-WindowsSecurityEvents_CL"
+      }
+    ]
+  }
+}

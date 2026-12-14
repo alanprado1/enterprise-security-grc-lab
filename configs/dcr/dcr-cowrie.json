@@ -1,0 +1,61 @@
+{
+  "location": "eastus",
+  "kind": "Direct",
+  "properties": {
+    "description": "Cowrie honeypot JSON events -> CowrieLogs_CL (Logs Ingestion API, ADR-06)",
+    "streamDeclarations": {
+      "Custom-CowrieRaw": {
+        "columns": [
+          { "name": "timestamp",       "type": "datetime" },
+          { "name": "eventid",         "type": "string" },
+          { "name": "message",         "type": "dynamic" },
+          { "name": "sensor",          "type": "string" },
+          { "name": "uuid",            "type": "string" },
+          { "name": "session",         "type": "string" },
+          { "name": "protocol",        "type": "string" },
+          { "name": "src_ip",          "type": "string" },
+          { "name": "src_port",        "type": "long" },
+          { "name": "dst_ip",          "type": "string" },
+          { "name": "dst_port",        "type": "long" },
+          { "name": "username",        "type": "string" },
+          { "name": "password",        "type": "string" },
+          { "name": "duration",        "type": "dynamic" },
+          { "name": "version",         "type": "string" },
+          { "name": "hassh",           "type": "string" },
+          { "name": "hasshAlgorithms", "type": "string" },
+          { "name": "kexAlgs",         "type": "dynamic" },
+          { "name": "keyAlgs",         "type": "dynamic" },
+          { "name": "encCS",           "type": "dynamic" },
+          { "name": "macCS",           "type": "dynamic" },
+          { "name": "compCS",          "type": "dynamic" },
+          { "name": "langCS",          "type": "dynamic" },
+          { "name": "width",           "type": "long" },
+          { "name": "height",          "type": "long" },
+          { "name": "name",            "type": "string" },
+          { "name": "value",           "type": "string" },
+          { "name": "arch",            "type": "string" },
+          { "name": "input",           "type": "string" },
+          { "name": "ttylog",          "type": "string" },
+          { "name": "size",            "type": "long" },
+          { "name": "shasum",          "type": "string" },
+          { "name": "duplicate",       "type": "boolean" },
+          { "name": "url",             "type": "string" },
+          { "name": "outfile",         "type": "string" }
+        ]
+      }
+    },
+    "destinations": {
+      "logAnalytics": [
+        { "name": "law", "workspaceResourceId": "__WORKSPACE_RESOURCE_ID__" }
+      ]
+    },
+    "dataFlows": [
+      {
+        "streams": [ "Custom-CowrieRaw" ],
+        "destinations": [ "law" ],
+        "transformKql": "source | project TimeGenerated = timestamp, eventid_s = eventid, Message = tostring(['message']), sensor_s = sensor, uuid_g = toguid(uuid), session_s = ['session'], protocol_s = ['protocol'], src_ip_s = src_ip, src_port_d = todouble(src_port), dst_ip_s = dst_ip, dst_port_d = todouble(dst_port), username_s = username, password_s = password, duration_s = tostring(['duration']), version_s = ['version'], hassh_g = toguid(hassh), hasshAlgorithms_s = hasshAlgorithms, kexAlgs_s = tostring(kexAlgs), keyAlgs_s = tostring(keyAlgs), encCS_s = tostring(encCS), macCS_s = tostring(macCS), compCS_s = tostring(compCS), langCS_s = tostring(langCS), width_d = todouble(width), height_d = todouble(height), name_s = ['name'], value_s = ['value'], arch_s = arch, input_s = ['input'], ttylog_s = ttylog, size_d = todouble(['size']), shasum_s = shasum, duplicate_b = ['duplicate'], url_s = ['url'], outfile_s = outfile",
+        "outputStream": "Custom-CowrieLogs_CL"
+      }
+    ]
+  }
+}
