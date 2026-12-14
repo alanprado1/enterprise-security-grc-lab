@@ -113,6 +113,8 @@ Applied to the two highest-value assets in the lab:
 | T1562 | Impair Defenses | pfSense rule disabled (simulated) | Firewall logs + Sentinel Rule 5 |
 | T1562.004 | Disable or Modify System Firewall | Zero-egress rule temporarily disabled | pfSense firewall log |
 
+> **ATT&CK v19 update:** T1562 and its sub-techniques were revoked in April 2026. The firewall scenario now maps to T1686.002 Network Device Firewall under the Defense Impairment tactic. The [Navigator layer](../evidence/attack-navigator/README.md) uses the current IDs and scores each technique by the detection actually proven.
+
 ---
 
 ## Risk register

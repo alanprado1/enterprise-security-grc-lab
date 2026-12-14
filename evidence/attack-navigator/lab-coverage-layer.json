@@ -1,0 +1,165 @@
+{
+  "name": "Enterprise Security GRC Lab - validated coverage",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.3.2",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques simulated from Kali (or by a deliberate pfSense change) in the VMware lab, scored by how far detection was proven in Microsoft Sentinel. 3 = simulated, detected by an analytics rule, incident raised and enriched by the SOAR script. 2 = simulated and an incident raised, but the rule fired on a narrower stimulus than the technique. 1 = simulated and observed in evidence, no Sentinel detection. Mapped to ATT&CK v20.1 (December 2026). Legacy IDs used in the phase docs: T1562 / T1562.004 were revoked in v19 and replaced by T1686 (Defense Impairment tactic).",
+  "filters": {
+    "platforms": [
+      "PRE",
+      "Linux",
+      "Windows",
+      "Network Devices"
+    ]
+  },
+  "sorting": 0,
+  "layout": {
+    "layout": "side",
+    "aggregateFunction": "average",
+    "showID": true,
+    "showName": true,
+    "showAggregateScores": false,
+    "countUnscored": false,
+    "expandedSubtechniques": "annotated"
+  },
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1110",
+      "tactic": "credential-access",
+      "score": 3,
+      "color": "#31a354",
+      "comment": "Parent of T1110.001. Rule 1 (SSH Brute Force) and Rule 3 (Windows Failed Logon) map here.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Evidence",
+          "value": "Screenshots 24-27, 37, 41-43"
+        }
+      ],
+      "links": [],
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "tactic": "credential-access",
+      "score": 3,
+      "color": "#31a354",
+      "comment": "Hydra against Cowrie from Kali (10.0.0.10). Rule 1 raised high-severity incidents; soar-response.py commented OTX/AbuseIPDB context. Re-run on 14 Dec 2026 after the Logs Ingestion API migration.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Evidence",
+          "value": "Screenshots 24-27, 37 (June 2026); 41-43 (Dec 2026)"
+        }
+      ],
+      "links": [],
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1595",
+      "tactic": "reconnaissance",
+      "score": 2,
+      "color": "#fdae61",
+      "comment": "Nmap -sS -sV -p- against Cowrie. Rule 4 (Port Scan Detection) counts Cowrie session.connect events, so it only sees ports Cowrie listens on; the incident in screenshot 32 came from a 20-connection loop, not from the Nmap scan itself.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Evidence",
+          "value": "Screenshots 29-32"
+        }
+      ],
+      "links": [],
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1046",
+      "tactic": "discovery",
+      "score": 2,
+      "color": "#fdae61",
+      "comment": "Nmap service detection identified Cowrie's fake OpenSSH banner on 22. Same Rule 4 limitation as T1595.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Evidence",
+          "value": "Screenshots 29-30, 32"
+        }
+      ],
+      "links": [],
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1686",
+      "tactic": "defense-impairment",
+      "score": 1,
+      "color": "#9ecae1",
+      "comment": "Parent of T1686.002. Formerly T1562.004 in the phase docs.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Evidence",
+          "value": "Screenshots 33-36"
+        }
+      ],
+      "links": [],
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1686.002",
+      "tactic": "defense-impairment",
+      "score": 1,
+      "color": "#9ecae1",
+      "comment": "Zero-egress rule on the pfSense DMZ interface disabled and a temporary ICMP allow added; Cowrie reached Kali, then the rule was restored. Observed in screenshots only: pfSense logs blocked traffic by default and Rule 5 (Honeypot Egress Violation) watches Cowrie direct-tcpip events, a different behaviour. Detection gap tracked as AAR-02.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Evidence",
+          "value": "Screenshots 33-36"
+        }
+      ],
+      "links": [],
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#ffffff",
+      "#31a354"
+    ],
+    "minValue": 0,
+    "maxValue": 3
+  },
+  "legendItems": [
+    {
+      "label": "3: simulated, detected, incident + SOAR enrichment",
+      "color": "#31a354"
+    },
+    {
+      "label": "2: simulated, incident raised, detection narrower than technique",
+      "color": "#fdae61"
+    },
+    {
+      "label": "1: simulated and evidenced, not detected in Sentinel",
+      "color": "#9ecae1"
+    }
+  ],
+  "metadata": [
+    {
+      "name": "Repository",
+      "value": "github.com/alanprado1/enterprise-security-grc-lab"
+    },
+    {
+      "name": "Evidence index",
+      "value": "evidence/README.md"
+    }
+  ],
+  "links": [],
+  "showTacticRowBackground": false,
+  "tacticRowBackground": "#dddddd",
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false,
+  "selectVisibleTechniques": false
+}

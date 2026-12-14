@@ -56,7 +56,7 @@ Incident response playbooks:
 - [Playbook 02 - Firewall Egress Failure Response](docs/playbooks/playbook-02-firewall-failure.md)
 - [Tabletop exercise and after-action report (draft)](docs/tabletop-and-after-action-report.md)
 
-Evidence: 43 numbered screenshots with an index in [`evidence/`](evidence/README.md), plus sanitised configs in [`configs/`](configs/) and forwarder scripts in [`scripts/`](scripts/).
+Evidence: 43 numbered screenshots with an index in [`evidence/`](evidence/README.md), an [ATT&CK Navigator coverage layer](evidence/attack-navigator/README.md), plus sanitised configs in [`configs/`](configs/) and forwarder scripts in [`scripts/`](scripts/).
 
 ## Evidence highlights
 
@@ -92,7 +92,7 @@ Evidence: 43 numbered screenshots with an index in [`evidence/`](evidence/README
 | SOAR automation | Python-based Sentinel REST API integration, automated incident response |
 | Threat intelligence | OTX and AbuseIPDB IOC enrichment |
 | GRC & compliance | ISO 27001 control mapping, risk register, STRIDE threat model |
-| Threat modelling | MITRE ATT&CK technique mapping (T1110, T1595, T1046, T1562) |
+| Threat modelling | MITRE ATT&CK technique mapping (T1110, T1595, T1046, T1686), scored by validated detection in an [ATT&CK Navigator layer](evidence/attack-navigator/README.md) |
 | Incident response | Two documented playbooks, tabletop exercise design and draft after-action report |
 | Architectural reasoning | 6 ADRs covering every major tool decision and the 2026 ingestion migration |
 

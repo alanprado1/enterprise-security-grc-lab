@@ -4,6 +4,8 @@ Screenshots are numbered in the order they were taken. 01 to 37 come from the or
 
 **Redaction:** account email, tenant ID, subscription ID and the pfSense device ID are blacked out. Lab addresses (10.0.0.0/24, 192.168.x.0/24) are private RFC 1918 ranges and are left visible because the detections depend on them. Everything else is unedited.
 
+**ATT&CK coverage:** the validated techniques are scored in an ATT&CK Navigator layer, see [`attack-navigator/`](attack-navigator/README.md).
+
 | # | Stage | What it shows |
 |---|---|---|
 | [01](screenshots/01-pfsense-interfaces-status.png) | Phase 2 build | pfSense interfaces up with one gateway per zone |
