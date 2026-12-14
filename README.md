@@ -100,6 +100,10 @@ Evidence: 43 numbered screenshots with an index in [`evidence/`](evidence/README
 
 VMware Workstation Pro · pfSense CE · Cowrie · Kali Linux · Windows Server 2025 · Microsoft Sentinel · Shuffle SOAR · Python · AlienVault OTX · AbuseIPDB
 
+## Related project
+
+This lab builds on an earlier one: [SIEM Honeypot Lab with Azure and Microsoft Sentinel](https://github.com/alanprado1/SIEM-Honeypot-lab-Azure-Sentinel) (May 2026). There, a single Windows VM in Azure was exposed to real internet RDP attacks, and the failed logons were enriched with geolocation and shipped through the Azure Monitor Agent to a custom table and an attack-map workbook. That lab ends by naming its next step: real detection rules, incidents and a response process. This lab is that step, with segmentation, deception, five analytics rules, automated response and a GRC mapping.
+
 ## About this project
 
 Built as a portfolio project to demonstrate practical, end-to-end security engineering from network design through to governance reporting on a near-zero budget using free-tier cloud services and open-source tooling.
