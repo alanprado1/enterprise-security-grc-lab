@@ -140,13 +140,14 @@ Applied to the two highest-value assets in the lab:
 
 ## Architecture Decision Records
 
-Five ADRs document the reasoning behind every major tool selection:
+Six ADRs document the reasoning behind every major tool selection and change:
 
 - [ADR-01 - Cowrie over T-Pot](adrs/adr-01-cowrie-over-tpot.md)
 - [ADR-02 - Sentinel over Wazuh](adrs/adr-02-sentinel-over-wazuh.md)
 - [ADR-03 - pfSense over OPNsense](adrs/adr-03-pfsense-over-opnsense.md)
 - [ADR-04 - Shuffle SOAR + Python integration layer](adrs/adr-04-shuffle-soar-choice.md)
 - [ADR-05 - Manual provisioning over IaC](adrs/adr-05-manual-provisioning.md)
+- [ADR-06 - Logs Ingestion API migration](adrs/adr-06-logs-ingestion-api.md)
 
 ---
 

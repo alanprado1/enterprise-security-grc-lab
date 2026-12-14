@@ -66,7 +66,7 @@ Collects Event IDs:
 
 ## Microsoft Sentinel analytics rules
 
-Four scheduled analytics rules were deployed. Due to personal Microsoft account limitations with the Defender portal's Unified RBAC model, three rules were created via the Azure CLI using the Sentinel REST API directly rather than through the portal UI.
+Five scheduled analytics rules were deployed. Due to personal Microsoft account limitations with the Defender portal's Unified RBAC model, three rules were created via the Azure CLI using the Sentinel REST API directly rather than through the portal UI. The exported rule definitions for all five are in [`configs/sentinel-analytics-rules/`](../configs/sentinel-analytics-rules/).
 
 ### Rule 1 - Cowrie SSH Brute Force Detection
 
@@ -81,7 +81,7 @@ CowrieLogs_CL
 - Severity: **High**
 - Tactics: Credential Access
 - Techniques: T1110
-- Runs every 5 minutes, looks back 1 hour
+- Runs every 5 minutes, looks back 10 minutes (shortened from 5 hours in December 2026 so one attack burst creates one incident instead of re-alerting for hours)
 - Entity mapping: IP → src_ip_s
 
 ### Rule 2 - Cowrie Honeypot Successful Login
@@ -124,7 +124,7 @@ CowrieLogs_CL
 - Severity: **Medium**
 - Tactics: Reconnaissance, Discovery
 - Techniques: T1595, T1046
-- Deployed via Azure CLI, check `configs/sentinel-analytics-rules/cowrie-port-scan-detection.json`
+- Deployed via Azure CLI, check [`configs/sentinel-analytics-rules/cowrie-port-scan-detection.json`](../configs/sentinel-analytics-rules/cowrie-port-scan-detection.json)
 
 ### Rule 5 - Honeypot Egress Violation
 
@@ -138,7 +138,7 @@ CowrieLogs_CL
 - Tactics: Defense Evasion
 - Techniques: T1562
 - Fires if an attacker inside Cowrie attempts to tunnel outbound connections
-- Deployed via Azure CLI, check `configs/sentinel-analytics-rules/honeypot-egress-violation.json`
+- Deployed via Azure CLI, check [`configs/sentinel-analytics-rules/honeypot-egress-violation.json`](../configs/sentinel-analytics-rules/honeypot-egress-violation.json)
 
 ## SOAR automated response
 
@@ -150,7 +150,7 @@ See [ADR-04](adrs/adr-04-shuffle-soar-choice.md) for full reasoning.
 
 ### SOAR response script
 
-**Script:** `/opt/soar-response.py`  
+**Script:** `/opt/soar-response.py` ([source](../scripts/soar-response.py))  
 **Schedule:** Every 5 minutes via cron  
 **Logic:**
 

@@ -67,7 +67,7 @@ Incident response playbooks:
 | GRC & compliance | ISO 27001 control mapping, risk register, STRIDE threat model |
 | Threat modelling | MITRE ATT&CK technique mapping (T1110, T1595, T1046, T1562) |
 | Incident response | Documented playbooks, tabletop exercise, after-action report |
-| Architectural reasoning | 5 ADRs covering every major tool decision |
+| Architectural reasoning | 6 ADRs covering every major tool decision and the 2026 ingestion migration |
 
 ## Tech stack
 
