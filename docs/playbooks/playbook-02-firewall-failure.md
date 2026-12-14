@@ -62,4 +62,5 @@ The honeypot is safe only because the DMZ has zero egress. If that rule is disab
 
 ## Evidence
 
-- Baseline blocked, misconfigured reachable, remediated blocked: screenshots 33, 34, 35, 36
+- Baseline blocked, misconfigured reachable, remediated blocked: screenshots [33](../../evidence/screenshots/33-cowrie-zero-egress-baseline-blocks-kali.png), [34](../../evidence/screenshots/34-pfsense-egress-failure-misconfigured.png), [35](../../evidence/screenshots/35-cowrie-egress-breach-confirmed.png), [36](../../evidence/screenshots/36-cowrie-zero-egress-restored.png)
+- Known gap: Cowrie's second NIC (ens34, VMware NAT) is outside pfSense, so this playbook covers the DMZ path only. See finding AAR-01 in the [after-action report](../tabletop-and-after-action-report.md).

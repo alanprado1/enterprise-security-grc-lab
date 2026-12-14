@@ -189,14 +189,14 @@ country None, ISP None
 **Tool:** Hydra with rockyou.txt wordlist  
 **Command:** `hydra -l root -P /usr/share/wordlists/rockyou.txt ssh://192.168.10.10 -t 4`  
 **Result:** Cowrie logged every attempt. Sentinel brute force rule fired within 5 minutes. SOAR posted automated response comment with threat intel.  
-**Evidence:** Screenshots 24, 25, 26
+**Evidence:** Screenshots [24](../evidence/screenshots/24-kali-hydra-brute-force.png), [25](../evidence/screenshots/25-sentinel-incidents-populated.png), [26](../evidence/screenshots/26-sentinel-incident-detail.png), [27](../evidence/screenshots/27-soar-automated-comments-verified.png). Re-run on 14 December 2026 after the Logs Ingestion API migration: screenshots [38](../evidence/screenshots/38-tables-migrated-to-dcr-based.png) to [43](../evidence/screenshots/43-soar-response-log-enrichment.png).
 
 ### Scenario B - Network Reconnaissance (T1595, T1046)
 
 **Tool:** Nmap full port scan + rapid TCP connection loop  
 **Command:** `nmap -sS -sV -p- --disable-arp-ping -Pn 192.168.10.10`  
 **Result:** Nmap identified port 22 open, presenting Cowrie's fake OpenSSH banner. Rapid connection loop (20 connections) triggered the Port Scan Detection rule. Incident created in Sentinel.  
-**Evidence:** Screenshots 29, 30, 31, 32
+**Evidence:** Screenshots [29](../evidence/screenshots/29-kali-nmap-reconnaissance.png), [30](../evidence/screenshots/30-cowrie-nmap-scan-logged.png), [31](../evidence/screenshots/31-sentinel-port-scan-rule-deployed-cli.png), [32](../evidence/screenshots/32-sentinel-port-scan-incident-created.png)
 
 ### Scenario C - Firewall Egress Failure (T1562)
 
@@ -204,7 +204,7 @@ country None, ISP None
 **Result (baseline):** Cowrie cannot reach Kali (10.0.0.10), zero-egress confirmed working.  
 **Result (misconfigured):** With zero-egress disabled and a temporary ICMP allow rule added, Cowrie successfully reaches Kali, demonstrating what a firewall failure would allow.  
 **Result (remediated):** Zero-egress rule re-enabled, temp rule deleted, egress blocked again.  
-**Evidence:** Screenshots 33, 34, 35, 36  
+**Evidence:** Screenshots [33](../evidence/screenshots/33-cowrie-zero-egress-baseline-blocks-kali.png), [34](../evidence/screenshots/34-pfsense-egress-failure-misconfigured.png), [35](../evidence/screenshots/35-cowrie-egress-breach-confirmed.png), [36](../evidence/screenshots/36-cowrie-zero-egress-restored.png)  
 
 > **Detection note:** The Honeypot Egress Violation Sentinel rule (Rule 5) fires specifically on Cowrie's `direct-tcpip` events, these appear when an attacker inside Cowrie's fake shell attempts to tunnel connections outbound. The scenario above used ICMP ping to demonstrate the firewall failure concept, a real attacker using SSH port forwarding would generate the `direct-tcpip` events that trigger Rule 5.
 

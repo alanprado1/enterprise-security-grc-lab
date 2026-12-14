@@ -54,6 +54,33 @@ Incident response playbooks:
 
 - [Playbook 01 - SSH Brute Force Response](docs/playbooks/playbook-01-brute-force.md)
 - [Playbook 02 - Firewall Egress Failure Response](docs/playbooks/playbook-02-firewall-failure.md)
+- [Tabletop exercise and after-action report (draft)](docs/tabletop-and-after-action-report.md)
+
+Evidence: 43 numbered screenshots with an index in [`evidence/`](evidence/README.md), plus sanitised configs in [`configs/`](configs/) and forwarder scripts in [`scripts/`](scripts/).
+
+## Evidence highlights
+
+**Zero-egress DMZ.** The honeypot zone only accepts SSH and Telnet from the simulated internet and blocks everything outbound and towards the internal zone.
+
+![pfSense DMZ rules](evidence/screenshots/03-pfsense-rules-DMZ.png)
+
+**Attack to incident.** Hydra brute-forces the honeypot from Kali (T1110.001), and Sentinel turns the Cowrie events into high-severity incidents.
+
+![Hydra brute force](evidence/screenshots/24-kali-hydra-brute-force.png)
+
+![Sentinel incidents](evidence/screenshots/25-sentinel-incidents-populated.png)
+
+**Automated response with threat intel.** The SOAR script comments on each new incident with OTX and AbuseIPDB context.
+
+![SOAR enrichment](evidence/screenshots/37-soar-threat-intel-enrichment.png)
+
+**Control failure, tested.** Disabling the zero-egress rule lets the honeypot reach Kali, and re-enabling it closes the path again (screenshots 33 to 36).
+
+![Egress failure](evidence/screenshots/34-pfsense-egress-failure-misconfigured.png)
+
+**Still working after the API retirement.** In December 2026 both forwarders moved to the Logs Ingestion API and the brute-force scenario was re-run end to end.
+
+![Alert after migration](evidence/screenshots/42-sentinel-securityalert-brute-force.png)
 
 ## Skills demonstrated
 
@@ -66,7 +93,7 @@ Incident response playbooks:
 | Threat intelligence | OTX and AbuseIPDB IOC enrichment |
 | GRC & compliance | ISO 27001 control mapping, risk register, STRIDE threat model |
 | Threat modelling | MITRE ATT&CK technique mapping (T1110, T1595, T1046, T1562) |
-| Incident response | Documented playbooks, tabletop exercise, after-action report |
+| Incident response | Two documented playbooks, tabletop exercise design and draft after-action report |
 | Architectural reasoning | 6 ADRs covering every major tool decision and the 2026 ingestion migration |
 
 ## Tech stack

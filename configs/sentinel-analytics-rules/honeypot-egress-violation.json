@@ -1,0 +1,38 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Honeypot Egress Violation Detected",
+    "description": "Detects outbound traffic from the Cowrie honeypot DMZ subnet - indicates zero-egress firewall policy failure or active breach attempt",
+    "severity": "High",
+    "enabled": true,
+    "query": "CowrieLogs_CL | where eventid_s == 'cowrie.direct-tcpip.request' or eventid_s == 'cowrie.direct-tcpip.data' | project TimeGenerated, src_ip_s, eventid_s",
+    "queryFrequency": "PT5M",
+    "queryPeriod": "PT1H",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT1H",
+    "suppressionEnabled": false,
+    "tactics": ["DefenseEvasion"],
+    "techniques": ["T1562"],
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": false,
+        "reopenClosedIncident": false,
+        "lookbackDuration": "PT5M",
+        "matchingMethod": "AllEntities"
+      }
+    },
+    "entityMappings": [
+      {
+        "entityType": "IP",
+        "fieldMappings": [
+          {
+            "identifier": "Address",
+            "columnName": "src_ip_s"
+          }
+        ]
+      }
+    ]
+  }
+}
