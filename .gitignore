@@ -1,7 +1,3 @@
-# Local assistant briefs (kept on Alan's PC only)
-CLAUDE.md
-AGENTS.md
-
 # Raw exports and secrets: sanitise into configs/ or scripts/ before committing
 private/
 *.env
