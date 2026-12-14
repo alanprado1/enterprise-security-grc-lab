@@ -58,13 +58,15 @@ try {
     if ($events.Count -eq 0) { exit 0 }
 
     $rows = foreach ($e in $events) {
-        [ordered]@{
-            TimeGenerated = $e.TimeCreated.ToUniversalTime().ToString('o')
-            EventId       = $e.Id
-            RecordId      = $e.RecordId
-            MachineName   = $e.MachineName
-            Level         = $e.LevelDisplayName
-            Message       = $e.Message
+        # pscustomobject with explicit types: Windows PowerShell 5.1's ConvertTo-Json
+        # throws "Argument types do not match" on some [ordered]/nullable event values.
+        [pscustomobject]@{
+            TimeGenerated = [string]$e.TimeCreated.ToUniversalTime().ToString('o')
+            EventId       = [int]$e.Id
+            RecordId      = [int64]$e.RecordId
+            MachineName   = [string]$e.MachineName
+            Level         = [string]$e.LevelDisplayName
+            Message       = [string]$e.Message
         }
     }
 
@@ -101,7 +103,7 @@ try {
     Write-Log "posted $sent events - HTTP 204"
 }
 catch {
-    $detail = $_.Exception.Message
+    $detail = "line $($_.InvocationInfo.ScriptLineNumber): " + $_.Exception.Message
     if ($_.ErrorDetails.Message) { $detail += ' ' + $_.ErrorDetails.Message.Substring(0, [Math]::Min(300, $_.ErrorDetails.Message.Length)) }
     Write-Log "FAILED: $detail"
     exit 1
