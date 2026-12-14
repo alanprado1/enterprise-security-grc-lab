@@ -13,20 +13,28 @@ The standard approach for forwarding on-premises logs to Microsoft Sentinel is t
 1. Microsoft has deprecated the legacy OMS/MMA agent and the new AMA requires Azure Arc to manage non-Azure VMs, which adds significant complexity and cost for a single-host lab.
 2. The DCR-based custom log table creation hit repeated validation errors in the Azure portal due to personal Microsoft account limitations with the Unified RBAC model.
 
-**Solution adopted:** Direct HTTP Data Collector API ingestion via Python scripts running as cron jobs on each source VM. This approach:
-- Uses the same underlying Log Analytics ingestion endpoint
-- Is fully supported and stable (despite being listed as "legacy" - the endpoint remains active)
-- Produces identical data in Sentinel - the `CowrieLogs_CL` and `WindowsSecurityEvents_CL` tables are queryable with standard KQL
-- Requires no agents, no Azure Arc, no Data Collection Rules
+**Original solution (June 2026):** Direct HTTP Data Collector API ingestion via scripts running on each source VM, authenticated with the workspace shared key.
+
+**Current solution (December 2026):** The HTTP Data Collector API was retired on 14 September 2026. Both forwarders now use the **Azure Monitor Logs Ingestion API**: an Entra ID OAuth token (client credentials) and a POST to a Data Collection Rule. The Logs Ingestion API is a plain REST call, so it still needs no agent and no Azure Arc, which were the original blockers. See [ADR-06](adrs/adr-06-logs-ingestion-api.md) for the decision, the least-privilege design and the problems found during migration.
+
+| | Cowrie | Windows Server |
+|---|---|---|
+| Identity | `sp-ingest-cowrie` | `sp-ingest-winserver` |
+| Role | Monitoring Metrics Publisher on `dcr-cowrie` only | Monitoring Metrics Publisher on `dcr-winserver` only |
+| DCR definition | [`configs/dcr/dcr-cowrie.json`](../configs/dcr/dcr-cowrie.json) | [`configs/dcr/dcr-winserver.json`](../configs/dcr/dcr-winserver.json) |
+| Secrets file | `/etc/cowrie-sentinel.env` (root, 600) | `C:\Scripts\winserver-sentinel.env` (SYSTEM + Administrators) |
+| Success code | HTTP 204 | HTTP 204 |
+
+Both tables were migrated from Classic to DCR-based in place, so table names, columns, history, analytics rules and SOAR queries are unchanged.
 
 ### Cowrie log forwarder
 
-**Script:** `/opt/cowrie-sentinel.py`  
+**Script:** `/opt/cowrie-sentinel.py` ([source](../scripts/cowrie-sentinel.py))  
 **Schedule:** Every minute via cron  
 **Source:** `/home/cowrie/cowrie/var/log/cowrie/cowrie.json`  
 **Destination:** `CowrieLogs_CL` table in Log Analytics workspace
 
-The script tracks its position in the log file via `/opt/cowrie-sentinel.pos` and only forwards new entries since the last run. Log rotation detection is built in, if the file shrinks below the saved position, the position resets to 0 automatically.
+The script tracks its position in the log file via `/opt/cowrie-sentinel.pos` and only forwards new entries since the last run. The position only advances after Azure returns HTTP 204, so a failed upload is retried on the next run. Log rotation detection is built in, if the file shrinks below the saved position, the position resets to 0 automatically.
 
 Key Cowrie fields available in Sentinel after ingestion:
 
@@ -42,8 +50,9 @@ Key Cowrie fields available in Sentinel after ingestion:
 
 ### Windows Security Event forwarder
 
-**Script:** `C:\Scripts\winserver-sentinel.ps1`  
-**Schedule:** Every minute via Windows Scheduled Task  
+**Script:** `C:\Scripts\winserver-sentinel.ps1` ([source](../scripts/winserver-sentinel.ps1))  
+**Schedule:** Every minute via Windows Scheduled Task, running as SYSTEM  
+**State:** last shipped EventRecordID in `C:\Scripts\winserver-sentinel.state`  
 **Source:** Windows Security Event Log  
 **Destination:** `WindowsSecurityEvents_CL` table
 
@@ -57,7 +66,7 @@ Collects Event IDs:
 
 ## Microsoft Sentinel analytics rules
 
-Four scheduled analytics rules were deployed. Due to personal Microsoft account limitations with the Defender portal's Unified RBAC model, three rules were created via the Azure CLI using the Sentinel REST API directly rather than through the portal UI.
+Five scheduled analytics rules were deployed. Due to personal Microsoft account limitations with the Defender portal's Unified RBAC model, three rules were created via the Azure CLI using the Sentinel REST API directly rather than through the portal UI. The exported rule definitions for all five are in [`configs/sentinel-analytics-rules/`](../configs/sentinel-analytics-rules/).
 
 ### Rule 1 - Cowrie SSH Brute Force Detection
 
@@ -72,7 +81,7 @@ CowrieLogs_CL
 - Severity: **High**
 - Tactics: Credential Access
 - Techniques: T1110
-- Runs every 5 minutes, looks back 1 hour
+- Runs every 5 minutes, looks back 10 minutes (shortened from 5 hours in December 2026 so one attack burst creates one incident instead of re-alerting for hours)
 - Entity mapping: IP → src_ip_s
 
 ### Rule 2 - Cowrie Honeypot Successful Login
@@ -115,7 +124,7 @@ CowrieLogs_CL
 - Severity: **Medium**
 - Tactics: Reconnaissance, Discovery
 - Techniques: T1595, T1046
-- Deployed via Azure CLI, check `configs/sentinel-analytics-rules/cowrie-port-scan-detection.json`
+- Deployed via Azure CLI, check [`configs/sentinel-analytics-rules/cowrie-port-scan-detection.json`](../configs/sentinel-analytics-rules/cowrie-port-scan-detection.json)
 
 ### Rule 5 - Honeypot Egress Violation
 
@@ -129,7 +138,7 @@ CowrieLogs_CL
 - Tactics: Defense Evasion
 - Techniques: T1562
 - Fires if an attacker inside Cowrie attempts to tunnel outbound connections
-- Deployed via Azure CLI, check `configs/sentinel-analytics-rules/honeypot-egress-violation.json`
+- Deployed via Azure CLI, check [`configs/sentinel-analytics-rules/honeypot-egress-violation.json`](../configs/sentinel-analytics-rules/honeypot-egress-violation.json)
 
 ## SOAR automated response
 
@@ -141,7 +150,7 @@ See [ADR-04](adrs/adr-04-shuffle-soar-choice.md) for full reasoning.
 
 ### SOAR response script
 
-**Script:** `/opt/soar-response.py`  
+**Script:** `/opt/soar-response.py` ([source](../scripts/soar-response.py))  
 **Schedule:** Every 5 minutes via cron  
 **Logic:**
 
@@ -180,14 +189,14 @@ country None, ISP None
 **Tool:** Hydra with rockyou.txt wordlist  
 **Command:** `hydra -l root -P /usr/share/wordlists/rockyou.txt ssh://192.168.10.10 -t 4`  
 **Result:** Cowrie logged every attempt. Sentinel brute force rule fired within 5 minutes. SOAR posted automated response comment with threat intel.  
-**Evidence:** Screenshots 24, 25, 26
+**Evidence:** Screenshots [24](../evidence/screenshots/24-kali-hydra-brute-force.png), [25](../evidence/screenshots/25-sentinel-incidents-populated.png), [26](../evidence/screenshots/26-sentinel-incident-detail.png), [27](../evidence/screenshots/27-soar-automated-comments-verified.png). Re-run on 14 December 2026 after the Logs Ingestion API migration: screenshots [38](../evidence/screenshots/38-tables-migrated-to-dcr-based.png) to [43](../evidence/screenshots/43-soar-response-log-enrichment.png).
 
 ### Scenario B - Network Reconnaissance (T1595, T1046)
 
 **Tool:** Nmap full port scan + rapid TCP connection loop  
 **Command:** `nmap -sS -sV -p- --disable-arp-ping -Pn 192.168.10.10`  
 **Result:** Nmap identified port 22 open, presenting Cowrie's fake OpenSSH banner. Rapid connection loop (20 connections) triggered the Port Scan Detection rule. Incident created in Sentinel.  
-**Evidence:** Screenshots 29, 30, 31, 32
+**Evidence:** Screenshots [29](../evidence/screenshots/29-kali-nmap-reconnaissance.png), [30](../evidence/screenshots/30-cowrie-nmap-scan-logged.png), [31](../evidence/screenshots/31-sentinel-port-scan-rule-deployed-cli.png), [32](../evidence/screenshots/32-sentinel-port-scan-incident-created.png)
 
 ### Scenario C - Firewall Egress Failure (T1562)
 
@@ -195,7 +204,7 @@ country None, ISP None
 **Result (baseline):** Cowrie cannot reach Kali (10.0.0.10), zero-egress confirmed working.  
 **Result (misconfigured):** With zero-egress disabled and a temporary ICMP allow rule added, Cowrie successfully reaches Kali, demonstrating what a firewall failure would allow.  
 **Result (remediated):** Zero-egress rule re-enabled, temp rule deleted, egress blocked again.  
-**Evidence:** Screenshots 33, 34, 35, 36  
+**Evidence:** Screenshots [33](../evidence/screenshots/33-cowrie-zero-egress-baseline-blocks-kali.png), [34](../evidence/screenshots/34-pfsense-egress-failure-misconfigured.png), [35](../evidence/screenshots/35-cowrie-egress-breach-confirmed.png), [36](../evidence/screenshots/36-cowrie-zero-egress-restored.png)  
 
 > **Detection note:** The Honeypot Egress Violation Sentinel rule (Rule 5) fires specifically on Cowrie's `direct-tcpip` events, these appear when an attacker inside Cowrie's fake shell attempts to tunnel connections outbound. The scenario above used ICMP ping to demonstrate the firewall failure concept, a real attacker using SSH port forwarding would generate the `direct-tcpip` events that trigger Rule 5.
 

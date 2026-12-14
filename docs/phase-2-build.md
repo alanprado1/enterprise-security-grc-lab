@@ -32,6 +32,8 @@ VMnet8 (NAT) was temporarily added to each VM during setup to allow internet acc
 
 > **Design deviation Cowrie internet path:** The original design called for Cowrie to forward logs through pfSense's INTERNAL zone, keeping VMnet8 fully removed. In practice, the zero-egress firewall rule on the DMZ blocks all outbound connections from Cowrie including Azure log forwarding calls. Rather than create a specific egress exception that weakens honeypot isolation, VMnet8 (ens34) was retained on Cowrie as a dedicated, isolated log-forwarding path. This is an accepted trade-off: the honeypot remains isolated from all lab zones via pfSense, while retaining a separate out-of-band internet path for telemetry only.
 
+> **VMnet8 gateway (fixed December 2026):** The VMware NAT gateway must be on `192.168.153.2`, VMware's default. It had been set to `.1`, which is the Windows host's own VMnet8 adapter, and that made egress from Cowrie and pfSense's WAN intermittent. Cowrie's DMZ NIC (`ens33`) also must not have DNS servers configured: queries through a zero-egress zone can never be answered, and they stall every lookup. DNS comes only from the NAT NIC.
+
 ## pfSense firewall
 
 **Version:** pfSense CE 2.8.1
@@ -127,7 +129,7 @@ The specific static route for `10.0.0.0/24` via pfSense's DMZ interface is requi
   - Privilege Use - Success and Failure
   - Detailed Tracking - Success and Failure
 
-Security Events are forwarded to Microsoft Sentinel every minute via a PowerShell script (`scripts/winserver-sentinel.ps1`) running as a Windows Scheduled Task with elevated privileges. The script collects Event IDs 4624, 4625, 4648, 4720, 4732, and 4672.
+Security Events are forwarded to Microsoft Sentinel every minute via a PowerShell script (`scripts/winserver-sentinel.ps1`) running as a Windows Scheduled Task under the SYSTEM account (changed from the local admin account in December 2026, see [ADR-06](adrs/adr-06-logs-ingestion-api.md)). The script collects Event IDs 4624, 4625, 4648, 4720, 4732, and 4672.
 
 ## Kali Linux
 
