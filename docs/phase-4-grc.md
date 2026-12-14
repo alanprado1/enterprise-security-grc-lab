@@ -53,7 +53,7 @@ An automated SOAR response script acknowledges every new incident within 5 minut
 - SOAR automated comments verified `evidence/screenshots/26`
 - Threat intel enrichment `evidence/screenshots/38`
 
-**Gap analysis:** Log ingestion uses the legacy HTTP Data Collector API rather than the current Azure Monitor Agent with Data Collection Rules. The API remains fully supported and the data is identical in Sentinel. Migration to AMA/DCR would be required before a formal ISO 27001 audit in a production environment.
+**Gap analysis:** Closed in December 2026. Log ingestion moved from the retired HTTP Data Collector API to the Logs Ingestion API with Data Collection Rules and per-source Entra ID identities scoped to a single DCR each ([ADR-06](adrs/adr-06-logs-ingestion-api.md)). Remaining gap: the forwarders authenticate with client secrets that expire about December 2027. In production, use managed identities through Azure Arc, or certificate credentials, plus an alert on ingestion gaps.
 
 ---
 

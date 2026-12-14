@@ -13,20 +13,28 @@ The standard approach for forwarding on-premises logs to Microsoft Sentinel is t
 1. Microsoft has deprecated the legacy OMS/MMA agent and the new AMA requires Azure Arc to manage non-Azure VMs, which adds significant complexity and cost for a single-host lab.
 2. The DCR-based custom log table creation hit repeated validation errors in the Azure portal due to personal Microsoft account limitations with the Unified RBAC model.
 
-**Solution adopted:** Direct HTTP Data Collector API ingestion via Python scripts running as cron jobs on each source VM. This approach:
-- Uses the same underlying Log Analytics ingestion endpoint
-- Is fully supported and stable (despite being listed as "legacy" - the endpoint remains active)
-- Produces identical data in Sentinel - the `CowrieLogs_CL` and `WindowsSecurityEvents_CL` tables are queryable with standard KQL
-- Requires no agents, no Azure Arc, no Data Collection Rules
+**Original solution (June 2026):** Direct HTTP Data Collector API ingestion via scripts running on each source VM, authenticated with the workspace shared key.
+
+**Current solution (December 2026):** The HTTP Data Collector API was retired on 14 September 2026. Both forwarders now use the **Azure Monitor Logs Ingestion API**: an Entra ID OAuth token (client credentials) and a POST to a Data Collection Rule. The Logs Ingestion API is a plain REST call, so it still needs no agent and no Azure Arc, which were the original blockers. See [ADR-06](adrs/adr-06-logs-ingestion-api.md) for the decision, the least-privilege design and the problems found during migration.
+
+| | Cowrie | Windows Server |
+|---|---|---|
+| Identity | `sp-ingest-cowrie` | `sp-ingest-winserver` |
+| Role | Monitoring Metrics Publisher on `dcr-cowrie` only | Monitoring Metrics Publisher on `dcr-winserver` only |
+| DCR definition | [`configs/dcr/dcr-cowrie.json`](../configs/dcr/dcr-cowrie.json) | [`configs/dcr/dcr-winserver.json`](../configs/dcr/dcr-winserver.json) |
+| Secrets file | `/etc/cowrie-sentinel.env` (root, 600) | `C:\Scripts\winserver-sentinel.env` (SYSTEM + Administrators) |
+| Success code | HTTP 204 | HTTP 204 |
+
+Both tables were migrated from Classic to DCR-based in place, so table names, columns, history, analytics rules and SOAR queries are unchanged.
 
 ### Cowrie log forwarder
 
-**Script:** `/opt/cowrie-sentinel.py`  
+**Script:** `/opt/cowrie-sentinel.py` ([source](../scripts/cowrie-sentinel.py))  
 **Schedule:** Every minute via cron  
 **Source:** `/home/cowrie/cowrie/var/log/cowrie/cowrie.json`  
 **Destination:** `CowrieLogs_CL` table in Log Analytics workspace
 
-The script tracks its position in the log file via `/opt/cowrie-sentinel.pos` and only forwards new entries since the last run. Log rotation detection is built in, if the file shrinks below the saved position, the position resets to 0 automatically.
+The script tracks its position in the log file via `/opt/cowrie-sentinel.pos` and only forwards new entries since the last run. The position only advances after Azure returns HTTP 204, so a failed upload is retried on the next run. Log rotation detection is built in, if the file shrinks below the saved position, the position resets to 0 automatically.
 
 Key Cowrie fields available in Sentinel after ingestion:
 
@@ -42,8 +50,9 @@ Key Cowrie fields available in Sentinel after ingestion:
 
 ### Windows Security Event forwarder
 
-**Script:** `C:\Scripts\winserver-sentinel.ps1`  
-**Schedule:** Every minute via Windows Scheduled Task  
+**Script:** `C:\Scripts\winserver-sentinel.ps1` ([source](../scripts/winserver-sentinel.ps1))  
+**Schedule:** Every minute via Windows Scheduled Task, running as SYSTEM  
+**State:** last shipped EventRecordID in `C:\Scripts\winserver-sentinel.state`  
 **Source:** Windows Security Event Log  
 **Destination:** `WindowsSecurityEvents_CL` table
 
