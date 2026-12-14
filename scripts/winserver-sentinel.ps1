@@ -86,7 +86,8 @@ try {
     $batch = New-Object System.Collections.Generic.List[object]
     $size = 2; $sent = 0
     $flush = {
-        $json = ConvertTo-Json -InputObject @($batch) -Depth 4 -Compress
+        # ToArray(): PS 5.1 ConvertTo-Json throws "Argument types do not match" on a generic List
+        $json = ConvertTo-Json -InputObject ([object[]]$batch.ToArray()) -Depth 4 -Compress
         $resp = Invoke-WebRequest -Method Post -Uri $uri -Headers $headers -ContentType 'application/json' `
                     -Body ([System.Text.Encoding]::UTF8.GetBytes($json)) -UseBasicParsing
         if ($resp.StatusCode -ne 204) { throw "upload returned HTTP $($resp.StatusCode)" }
