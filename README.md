@@ -48,6 +48,7 @@ Architecture decisions are recorded individually:
 - [ADR-03 - pfSense over OPNsense](docs/adrs/adr-03-pfsense-over-opnsense.md)
 - [ADR-04 - Shuffle SOAR + Python integration layer](docs/adrs/adr-04-shuffle-soar-choice.md)
 - [ADR-05 - Manual provisioning over IaC](docs/adrs/adr-05-manual-provisioning.md)
+- [ADR-06 - Logs Ingestion API migration](docs/adrs/adr-06-logs-ingestion-api.md)
 
 Incident response playbooks:
 
