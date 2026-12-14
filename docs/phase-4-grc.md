@@ -22,7 +22,8 @@ The most critical implementation is the **zero-egress policy** on the DMZ zone. 
 
 **Evidence artifacts:**
 - pfSense configuration XML export `configs/pfsense-config-export.xml`
-- Screenshots of all four zone rule sets `evidence/screenshots/03` through `06`
+- Screenshots of all four zone rule sets `evidence/screenshots/03` through `06` (`04a` initial and `04b` updated INTERNAL rules)
+- Sanitised pfSense configuration export [`configs/pfsense-config-export.xml`](../configs/pfsense-config-export.xml)
 - Network topology diagram, Phase 1 documentation
 
 **Gap analysis:** The lab uses a single pfSense instance with no redundancy. In a production environment, a high-availability pair would be required. This is documented as a known gap acceptable for a lab context.
@@ -50,8 +51,10 @@ An automated SOAR response script acknowledges every new incident within 5 minut
 - Cowrie logs ingested in Sentinel `evidence/screenshots/19`, `20`
 - Analytics rules list `evidence/screenshots/23`
 - Incident creation `evidence/screenshots/25`
-- SOAR automated comments verified `evidence/screenshots/26`
-- Threat intel enrichment `evidence/screenshots/38`
+- Incident detail `evidence/screenshots/26`
+- SOAR automated comments verified `evidence/screenshots/27`
+- Threat intel enrichment `evidence/screenshots/37`
+- Logs Ingestion API re-validation (December 2026) `evidence/screenshots/38` to `43`
 
 **Gap analysis:** Closed in December 2026. Log ingestion moved from the retired HTTP Data Collector API to the Logs Ingestion API with Data Collection Rules and per-source Entra ID identities scoped to a single DCR each ([ADR-06](adrs/adr-06-logs-ingestion-api.md)). Remaining gap: the forwarders authenticate with client secrets that expire about December 2027. In production, use managed identities through Azure Arc, or certificate credentials, plus an alert on ingestion gaps.
 

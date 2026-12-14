@@ -78,5 +78,6 @@ A brute force against the honeypot is not a threat to the lab: Cowrie is built t
 
 ## Evidence
 
-- Hydra run, Sentinel incident and SOAR comment: screenshots 24, 25, 26
-- Threat intel enrichment comment: screenshot 38
+- June 2026: Hydra run, incidents, incident detail and SOAR comments, screenshots [24](../../evidence/screenshots/24-kali-hydra-brute-force.png) to [27](../../evidence/screenshots/27-soar-automated-comments-verified.png)
+- Threat intel enrichment: screenshot [37](../../evidence/screenshots/37-soar-threat-intel-enrichment.png)
+- December 2026 re-run on the Logs Ingestion API: screenshots [41](../../evidence/screenshots/41-sentinel-rule1-query-hydra-rerun.png) to [43](../../evidence/screenshots/43-soar-response-log-enrichment.png)
