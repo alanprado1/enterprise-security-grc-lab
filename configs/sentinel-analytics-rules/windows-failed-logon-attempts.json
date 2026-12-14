@@ -1,0 +1,32 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "description": "Detects multiple failed logon attempts on the internal Windows Server \u00f9 possible brute force or credential stuffing against internal systems",
+    "displayName": "Windows Failed Logon Attempts",
+    "enabled": true,
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": false,
+        "groupByAlertDetails": [],
+        "groupByCustomDetails": [],
+        "groupByEntities": [],
+        "lookbackDuration": "PT5H",
+        "matchingMethod": "AllEntities",
+        "reopenClosedIncident": false
+      }
+    },
+    "query": "WindowsSecurityEvents_CL\r\n| where EventId_d == 4625\r\n| summarize FailedLogons = count() by MachineName_s, bin(TimeGenerated, 5m)\r\n| where FailedLogons >= 3\r\n| project TimeGenerated, MachineName_s, FailedLogons",
+    "queryFrequency": "PT5M",
+    "queryPeriod": "PT5M",
+    "severity": "Medium",
+    "suppressionDuration": "PT5H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "CredentialAccess"
+    ],
+    "techniques": [],
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0
+  }
+}

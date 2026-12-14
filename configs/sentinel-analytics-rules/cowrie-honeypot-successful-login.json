@@ -1,0 +1,43 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "description": "Any successful login to the Cowrie honeypot is suspicious \u00f9 legitimate users should never be logging into this system",
+    "displayName": "Cowrie Honeypot Successful Login",
+    "enabled": true,
+    "entityMappings": [
+      {
+        "entityType": "IP",
+        "fieldMappings": [
+          {
+            "columnName": "src_ip_s",
+            "identifier": "Address"
+          }
+        ]
+      }
+    ],
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": false,
+        "groupByAlertDetails": [],
+        "groupByCustomDetails": [],
+        "groupByEntities": [],
+        "lookbackDuration": "PT5H",
+        "matchingMethod": "AllEntities",
+        "reopenClosedIncident": false
+      }
+    },
+    "query": "CowrieLogs_CL\r\n| where eventid_s == \"cowrie.login.success\"\r\n| project TimeGenerated, src_ip_s, username_s, password_s",
+    "queryFrequency": "PT5M",
+    "queryPeriod": "PT5M",
+    "severity": "High",
+    "suppressionDuration": "PT5H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "CredentialAccess"
+    ],
+    "techniques": [],
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0
+  }
+}

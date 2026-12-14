@@ -95,6 +95,7 @@ CowrieLogs_CL
 - Severity: **High**
 - Tactics: Initial Access
 - Techniques: T1110
+- Runs every 5 minutes, looks back 5 minutes
 - Any successful login to the honeypot is always suspicious - no threshold required
 
 ### Rule 3 - Windows Failed Logon Attempts
@@ -110,6 +111,8 @@ WindowsSecurityEvents_CL
 - Severity: **Medium**
 - Tactics: Credential Access
 - Techniques: T1110
+- Runs every 5 minutes, looks back 5 minutes
+- No entity mapping yet (the table has no source IP column; see the DCR in `configs/dcr/`)
 
 ### Rule 4 - Cowrie Port Scan Detection
 
